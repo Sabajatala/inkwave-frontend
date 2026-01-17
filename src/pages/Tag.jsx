@@ -1,0 +1,35 @@
+import { useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+import { Link } from 'react-router-dom'
+
+export default function Tag() {
+  const { tag } = useParams()
+  const [posts, setPosts] = useState([])
+
+  useEffect(() => {
+    axios.get(`/api/tags/${tag}`)
+      .then(res => setPosts(res.data))
+      .catch(err => console.error(err))
+  }, [tag])
+
+  return (
+    <div className="container" style={{padding: '60px 20px'}}>
+      <h1 style={{fontSize: '4.5rem', textAlign: 'center', marginBottom: '60px'}}>Tag: #{tag}</h1>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '40px'}}>
+        {posts.map(post => (
+          <div key={post._id} className="post-card">
+            {post.image && <img src={post.image} alt={post.title} />}
+            <div className="post-content">
+              <h3><Link to={`/post/${post.slug}`} style={{color: '#1A1A1A', textDecoration: 'none'}}>{post.title}</Link></h3>
+              <p>{post.excerpt || 'No excerpt'}</p>
+              <div className="post-meta">
+                By {post.author?.username} • {new Date(post.date).toLocaleDateString()}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
